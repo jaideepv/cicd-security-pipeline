@@ -1,0 +1,99 @@
+# Semgrep Configuration
+# CI/CD Security Pipeline - Static Application Security Testing
+
+rules:
+  # Python security rules
+  - id: python-hardcoded-secret
+    pattern: |
+      $VAR = "$VALUE"
+      ...
+      PASSWORD = "$PASSWORD"
+    message: Hardcoded secret detected. Use environment variables instead.
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+
+  - id: python-sql-injection
+    pattern: |
+      cursor.execute("SELECT * FROM $TABLE" + $VAR)
+    message: Potential SQL injection vulnerability. Use parameterized queries.
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+
+  - id: python-debug-flag
+    pattern: app.run(debug=True)
+    message: Debug mode enabled in production code
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      category: security
+      owasp: "A05:2021 - Security Misconfiguration"
+
+  - id: python-eval-use
+    pattern: eval($CODE)
+    message: Use of eval() is dangerous and can lead to code injection
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      category: security
+      cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code"
+
+  - id: python-pickle-use
+    pattern: pickle.load($DATA)
+    message: Pickle deserialization can lead to arbitrary code execution
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+
+  # Secret scanning patterns
+  - id: aws-access-key
+    pattern: |
+      AKIA...
+    message: Potential AWS Access Key detected
+    severity: ERROR
+    languages:
+      - python
+      - yaml
+      - json
+
+  - id: api-key-pattern
+    pattern: |
+      api_key = "$KEY"
+    message: Potential API key hardcoded
+    severity: ERROR
+    languages:
+      - python
+      - yaml
+      - json
+      - terraform
+
+  - id: private-key-pattern
+    pattern: |
+      -----BEGIN PRIVATE KEY-----
+    message: Private key detected in code
+    severity: ERROR
+    languages:
+      - python
+      - yaml
+      - json
+
+# Path filtering
+paths:
+  exclude:
+    - "**/node_modules/**"
+    - "**/.venv/**"
+    - "**/__pycache__/**"
+    - "**/dist/**"
+    - "**/build/**"

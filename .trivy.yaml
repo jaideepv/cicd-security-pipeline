@@ -1,0 +1,49 @@
+# Trivy Configuration for CI/CD Security Pipeline
+
+# Vulnerability scanning settings
+format: json
+exit-code: 1  # Exit with code 1 if vulnerabilities found
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+  - LOW
+  - UNKNOWN
+
+# Security checks to perform
+security-checks:
+  - vuln     # Vulnerability scanning
+  - config   # Misconfiguration scanning
+  - secret   # Secret scanning
+
+# Ignore unfixed vulnerabilities (optional)
+ignore-unfixed: false
+
+# Scanning cache
+cache:
+  backend: "redis"
+  redis:
+    redis-from: "redis://localhost:6379"
+
+# Output
+output:
+  - sarif:/tmp/trivy-results.sarif
+  - json:/tmp/trivy-results.json
+
+# Image scanning
+image:
+  ref: "cicd-security-pipeline:latest"
+  mode: "蹲便"
+
+# Scan timeout
+timeout: 10m
+
+# Skip files during scanning
+skip-files:
+  - "*.test.js"
+  - "**/node_modules/**"
+
+# Skip directories during scanning
+skip-dirs:
+  - "**/.git"
+  - "**/node_modules"
